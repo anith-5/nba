@@ -27,7 +27,7 @@ import time
 
 from nba_api.stats.static import teams as static_teams
 
-from app import data_cache, comp_database, lineup_model, espn_rosters, power_rankings
+from app import data_cache, comp_database, lineup_model, espn_rosters, power_rankings, league_leaders
 from app.routers import defense_scanner, clutch_dna, standings, draft_simulator, lineup_optimizer, trades, rule_simulator
 
 # Draft-history snapshots cover this range (Redraft / Historical grounding)
@@ -306,6 +306,25 @@ def precompute_shots():
     print(f"      {done} fetched, {skipped} already cached, {empty} with no shots, {failed} failed")
 
 
+def precompute_leaders():
+    """League leaders: top 10 per category, per game and totals.
+
+    Two league-wide calls (player totals, team games played), so it is quick --
+    but it needs stats.nba.com, so run it somewhere that can reach it.
+    """
+    print("[leaders] league leaders, per game + totals...")
+    data = league_leaders.fetch_leaders_live()
+
+    def count_rows(blob):
+        cats = (blob or {}).get("categories") or []
+        return sum(len(c.get("per_game") or c.get("leaders") or []) for c in cats)
+
+    if _write_if_sane(league_leaders.LEADERS_CACHE, data, "league leader rows", count_rows):
+        q = data["qualifiers"]
+        print(f"      season {data['season']}, through {data['team_games']} team games "
+              f"(qualify: {q['games']} GP, {q['fg_pct']} FGM, {q['fg3_pct']} 3PM, {q['ft_pct']} FTM)")
+
+
 STEPS = {
     "defense": precompute_defense,
     "clutch": precompute_clutch,
@@ -319,6 +338,7 @@ STEPS = {
     "rules": precompute_rules,
     "power": precompute_power,
     "shots": precompute_shots,
+    "leaders": precompute_leaders,
 }
 
 

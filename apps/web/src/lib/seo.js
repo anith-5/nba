@@ -66,6 +66,13 @@ export const ROUTES = {
     blurb:
       "Compare any two NBA player-seasons — stats, accolades and shot charts, side by side.",
   },
+  "/leaders": {
+    title: "NBA League Leaders — Points, Rebounds, Assists & More",
+    description:
+      "Top 10 NBA leaders in points, rebounds, assists, steals, blocks, threes and shooting percentages, per game or in totals, with qualifying minimums.",
+    h1: "League Leaders",
+    blurb: "The top 10 in every major NBA stat, per game and in totals.",
+  },
   "/power-rankings": {
     title: "NBA Power Rankings — Opponent-Adjusted Team Strength",
     description:

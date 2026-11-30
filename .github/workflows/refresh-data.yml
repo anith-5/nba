@@ -82,8 +82,8 @@ jobs:
           print(f"Reachable. {len(df)} teams returned for {settings.current_season}.")
           PY
 
-      - name: Refresh standings, scoring and clutch snapshots
-        run: python precompute.py standings clutch
+      - name: Refresh standings, scoring, clutch and league leaders snapshots
+        run: python precompute.py standings clutch leaders
 
       # A partial or empty fetch must never be committed over good data.
       - name: Sanity-check the snapshots before committing
