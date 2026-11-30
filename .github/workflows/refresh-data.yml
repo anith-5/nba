@@ -8,17 +8,37 @@
 # precompute.py by hand, so the home page silently drifts: standings keyed to
 # "through 4 games" stay that way until a human notices.
 #
-# THE OPEN QUESTION THIS ANSWERS
-# ------------------------------
-# stats.nba.com blocks datacenter IPs -- that is the whole reason data_cache
-# exists. GitHub's runners are Azure IPs and may well be blocked the same way.
-# So the first thing this does is make one real call and say plainly whether
-# it worked. If runners are blocked we find out from a red X on the first run
-# rather than from months of a job that quietly commits nothing.
+# ANSWERED: GITHUB RUNNERS ARE BLOCKED. THE SCHEDULE IS OFF.
+# ----------------------------------------------------------
+# This was built to settle one question -- stats.nba.com blocks datacenter
+# IPs, which is the whole reason data_cache exists, and GitHub's runners are
+# Azure IPs that might be blocked the same way.
 #
-# It is deliberately noisy about failure for that reason. A refresh job that
-# fails silently is worse than no refresh job, because the data looks
-# maintained when it is not.
+# They are. Every scheduled run from 2026-11-05 to 2026-11-29 failed at the
+# probe below, consistently:
+#
+#   stats.nba.com is NOT reachable from this runner: ReadTimeout:
+#   HTTPSConnectionPool(host='stats.nba.com', port=443):
+#   Read timed out. (read timeout=45)
+#
+# Checkout and dependency install succeed; the NBA call times out. So the
+# snapshots cannot be refreshed from here, and the nightly schedule is
+# disabled rather than mailing a failure every morning for something that
+# cannot succeed.
+#
+# The file is kept, not deleted, for two reasons. The probe is the evidence
+# for why the alternative is necessary, and `workflow_dispatch` still works --
+# if GitHub's egress ranges ever change, one manual run re-tests it in two
+# minutes.
+#
+# THE ALTERNATIVE: ESPN's unauthenticated JSON API is reachable from networks
+# that stats.nba.com blocks -- services/api/app/espn_rosters.py exists
+# precisely because of that. Moving standings onto it would make the data live
+# from the server instead of snapshot-based, which fixes staleness properly
+# rather than working around it.
+#
+# UNTIL THEN this is a manual step, run from a machine the NBA answers:
+#   cd services/api && python precompute.py standings clutch power
 #
 # COST: each successful run pushes a commit, which triggers a Vercel and a
 # Render deploy. That is the mechanism by which the site actually picks the
@@ -27,11 +47,14 @@
 name: Refresh NBA snapshots
 
 on:
-  schedule:
-    # 11:00 UTC = 6am ET, after the previous night's games have all finished
-    # and been finalised.
-    - cron: "0 11 * * *"
-  workflow_dispatch: # so the reachability question can be answered right now
+  # Schedule disabled: the probe below fails from GitHub runners (see above).
+  # Re-enable by uncommenting if the alternative data source is ever in place,
+  # or to re-test reachability on a schedule.
+  #
+  # schedule:
+  #   # 11:00 UTC = 6am ET, after the previous night's games are final.
+  #   - cron: "0 11 * * *"
+  workflow_dispatch: # manual re-test of the reachability question
 
 concurrency:
   group: refresh-data
