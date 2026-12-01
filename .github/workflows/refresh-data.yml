@@ -20,8 +20,13 @@
 # If that machine is off or asleep at the scheduled time the run waits in the
 # queue (up to 24h) and starts when the runner comes back online.
 #
-# Every step is a plain `python ...` or `git ...` command so it runs unchanged
-# on a Windows (PowerShell), macOS or Linux runner.
+# The runner is a Windows machine. Steps run under `cmd`, not PowerShell:
+# Actions runs each PowerShell step as a .ps1 script, and Windows' default
+# execution policy refuses to run scripts at all, so every PowerShell step
+# failed before doing anything. cmd has no such policy, and every step here is
+# a single command, so nothing PowerShell-specific is needed.
+# (For a macOS/Linux runner: change `shell: cmd` to `shell: bash`, `python` to
+# `python3`, and `.venv\Scripts\python.exe` to `.venv/bin/python`.)
 #
 # COST: each successful run pushes a commit, which triggers a Vercel and a
 # Render deploy. That is how the site actually picks the new data up.
@@ -52,35 +57,33 @@ jobs:
       PYTHONIOENCODING: utf-8
     defaults:
       run:
+        shell: cmd
         working-directory: services/api
 
     steps:
-      - uses: actions/checkout@v4
+      # v5 runs on Node 24; v4 triggered a Node 20 deprecation warning.
+      - uses: actions/checkout@v5
 
       # A fresh virtualenv inside the checkout, built from the machine's own
       # Python, so the job never touches anything else installed on that
       # computer. checkout wipes it at the start of the next run.
-      #
-      # The runner OS picks the command: Windows calls Python `python` and puts
-      # the venv's interpreter under Scripts\, macOS/Linux use `python3` and bin/.
-      # (`runner` isn't available in job-level env, so it's spelled out per step.)
       - name: Create virtualenv
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} -m venv .venv
+        run: python -m venv .venv
 
       - name: Install dependencies
-        run: ${{ runner.os == 'Windows' && '.venv\Scripts\python.exe' || '.venv/bin/python' }} -m pip install --disable-pip-version-check -r requirements.txt
+        run: .venv\Scripts\python.exe -m pip install --disable-pip-version-check -r requirements.txt
 
       # Answer the only question that matters before doing any work.
       - name: Can this runner reach stats.nba.com?
-        run: ${{ runner.os == 'Windows' && '.venv\Scripts\python.exe' || '.venv/bin/python' }} -m scripts.ci_probe
+        run: .venv\Scripts\python.exe -m scripts.ci_probe
 
       - name: Refresh standings, scoring, clutch and league leaders snapshots
-        run: ${{ runner.os == 'Windows' && '.venv\Scripts\python.exe' || '.venv/bin/python' }} precompute.py standings clutch leaders
+        run: .venv\Scripts\python.exe precompute.py standings clutch leaders
 
       # A partial or empty fetch must never be committed over good data.
       - name: Sanity-check the snapshots before committing
-        run: ${{ runner.os == 'Windows' && '.venv\Scripts\python.exe' || '.venv/bin/python' }} -m scripts.ci_check_snapshots
+        run: .venv\Scripts\python.exe -m scripts.ci_check_snapshots
 
       - name: Commit if anything changed
         working-directory: ${{ github.workspace }}
-        run: ${{ runner.os == 'Windows' && 'services\api\.venv\Scripts\python.exe' || 'services/api/.venv/bin/python' }} services/api/scripts/ci_commit_snapshots.py
+        run: services\api\.venv\Scripts\python.exe services\api\scripts\ci_commit_snapshots.py
