@@ -76,3 +76,10 @@ Both hosts auto-deploy on every `git push` to `main`:
 
 `apps/web/.env.local` still points at `http://localhost:8002` for local work. Vercel
 uses its own `VITE_API_URL` env var, so the two don't conflict.
+
+## Nightly data refresh
+
+The site's NBA data (standings, clutch, league leaders) is refreshed every
+morning by the **Refresh NBA snapshots** workflow. It runs on a self-hosted
+runner on your own computer, because stats.nba.com blocks GitHub's and
+Render's servers. One-time setup: [docs/SELF_HOSTED_RUNNER.md](docs/SELF_HOSTED_RUNNER.md).
