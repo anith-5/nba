@@ -78,21 +78,14 @@ go to **Settings → System → Power** and set sleep to **Never** when plugged 
 
 ---
 
-## Mac
+## Mac or Linux
 
-1. Install **Python 3.12 or 3.13** from <https://www.python.org/downloads/macos/>.
-   The Python that comes with macOS is too old for this project. Check with
-   `python3 --version`.
-2. GitHub: **Settings → Actions → Runners → New self-hosted runner → macOS**.
-   Run the Download commands in Terminal, then the Configure command, with
-   **Additional labels: `hoopiq-home`**.
-3. Install it as a background service, from the runner folder:
-   ```bash
-   ./svc.sh install
-   ./svc.sh start
-   ```
-4. A Mac on battery sleeps a lot. The run waits up to 24 hours for it, as
-   above.
+The workflow is written for a Windows runner (its steps run under `cmd`).
+To use a Mac or Linux machine instead, edit `.github/workflows/refresh-data.yml`
+as its header comment describes (`shell: bash`, `python3`, `.venv/bin/python`),
+install Python 3.12 or 3.13 from python.org, register the runner with the
+`hoopiq-home` label, and start it as a service with `./svc.sh install` then
+`./svc.sh start`.
 
 ---
 
@@ -109,6 +102,7 @@ go to **Settings → System → Power** and set sleep to **Never** when plugged 
 
 | What you see | What it means |
 |---|---|
+| `running scripts is disabled on this system` | An older copy of the workflow ran steps in PowerShell. The current one uses `cmd` and doesn't hit this. |
 | Job stuck on "Waiting for a runner" | The runner is offline (computer off or asleep, or the service stopped), or it is missing the `hoopiq-home` label. |
 | `'python' is not recognized` / `No such file` on "Create virtualenv" | Python isn't on the PATH the service sees. Reinstall it "for all users" with "Add to PATH", then restart the runner: **Services** app → *GitHub Actions Runner* → Restart. |
 | Red X on "Can this runner reach stats.nba.com?" | NBA.com didn't answer. Usually temporary; it will retry tomorrow. If it keeps failing, NBA.com may be blocking your network (some VPNs and work networks are). |
