@@ -19,6 +19,7 @@ export const api = {
   teams: () => request("/teams"),
   standings: () => request("/standings"),
   powerRankings: () => request("/power-rankings"),
+  leaders: () => request("/leaders"),
   searchPlayers: (q) => request(`/players/search?q=${encodeURIComponent(q)}`),
   playerProfile: (id) => request(`/players/${id}/profile`),
   validateTrade: (body) =>

@@ -31,6 +31,7 @@ from app.routers import (
     power_rankings,
     team_players,
     head_to_head,
+    league_leaders,
 )
 
 @asynccontextmanager
@@ -127,6 +128,7 @@ app.include_router(rosters.router)
 app.include_router(power_rankings.router)
 app.include_router(team_players.router)
 app.include_router(head_to_head.router)
+app.include_router(league_leaders.router)
 
 
 @app.get("/health")

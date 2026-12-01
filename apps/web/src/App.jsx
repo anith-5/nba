@@ -6,6 +6,7 @@ import Games from "./pages/Games.jsx";
 import Players from "./pages/Players.jsx";
 import TradeMachine from "./pages/TradeMachine.jsx";
 import PowerRankings from "./pages/PowerRankings.jsx";
+import LeagueLeaders from "./pages/LeagueLeaders.jsx";
 import BallKnowledge from "./pages/BallKnowledge.jsx";
 import Predictions from "./pages/Predictions.jsx";
 import Research from "./pages/Research.jsx";
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="lineups" element={<LineupOptimizer />} />
           <Route path="defense" element={<DefenseScanner />} />
           <Route path="power-rankings" element={<PowerRankings />} />
+          <Route path="leaders" element={<LeagueLeaders />} />
           <Route path="ball-knowledge" element={<BallKnowledge />} />
           <Route path="trajectory" element={<PlayerTrajectory />} />
           <Route path="clutch" element={<ClutchDNA />} />

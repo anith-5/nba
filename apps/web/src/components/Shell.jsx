@@ -8,6 +8,7 @@ const navGroups = [
     label: "Players",
     items: [
       { to: "/players", label: "Player Search" },
+      { to: "/leaders", label: "League Leaders" },
       { to: "/head-to-head", label: "Head-to-Head" },
       { to: "/shot-quality", label: "Shot Quality xFG%" },
       { to: "/shot-evaluator", label: "Shot Evaluator" },
@@ -57,6 +58,7 @@ const topNav = [
   { to: "/", label: "Home", end: true },
   { to: "/games", label: "Games" },
   { to: "/players", label: "Players" },
+  { to: "/leaders", label: "Leaders" },
   { to: "/draft", label: "Draft" },
   { to: "/#standings", label: "Standings" },
 ];
